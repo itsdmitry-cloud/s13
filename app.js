@@ -11,11 +11,10 @@ const ALPH = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
 
 /* ===== состояние (хранится в телефоне) ===== */
 const KEY = 'slavaos13';
-const fresh = () => ({ level: 0, startedAt: null, levelStartedAt: null, finishedAt: null, hill: null });
+const fresh = () => ({ level: 0, startedAt: null, levelStartedAt: null, finishedAt: null, stormAt: null });
 let state;
 try { state = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch { state = fresh(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
-const getHill = () => state.hill || (C.hill && C.hill.lat != null ? C.hill : null);
 
 /* ===== звук ===== */
 let actx = null;
@@ -361,36 +360,52 @@ const LEVELS = [
   },
 },
 
-/* 11 — радар «Шторм» к горке */
+/* 11 — «Шторм» на таймере: дойти до горки, пока не накрыло */
 {
   place: '🛷 Двор',
-  hint: 'Безопасная зона — горка. Код спрятан там в пакетике: посмотри на заборе, на лавке, под горкой.',
+  hint: 'Безопасная зона — горка во дворе. Пакетик с кодом спрятан там: посмотри на заборе, на лавке, под горкой. Ищи что-то яркое.',
   render(s, done) {
-    const hill = getHill();
+    const total = Math.round(C.stormMinutes * 60);
     s.innerHTML = `<div class="card"><h2>🌪️ Шторм сужается!</h2>
-      <p>Безопасная зона — <b>там, где зимой все летят вниз</b>. В зоне спрятан пакетик с кодом.</p>
-      <div class="radar"><div class="storm" id="storm"></div><div class="sweep"></div><div class="dot"></div><div class="rlabel" id="dist">${hill ? '???' : '🛷'}</div></div>
-      <p class="status" id="st">${hill ? 'Включи радар' : 'Спутники молчат. Иди по памяти!'}</p>
-      ${hill ? '<button class="btn big" type="button" id="gps">📡 Включить радар</button>' : ''}
+      <p>Безопасная зона — <b>там, где зимой все летят вниз</b>. В зоне спрятан пакетик с кодом. Успей, пока шторм не накрыл!</p>
+      <div class="radar"><div class="storm" id="storm"></div><div class="sweep"></div><div class="dot"></div><div class="rlabel" id="tm">${fmt(total * 1000)}</div></div>
+      <div class="hp"><span>HP</span><div class="hpbar"><i id="hp"></i></div><b id="hpv">100</b></div>
+      <p class="status" id="st">Выйди на улицу и запусти шторм</p>
+      <button class="btn big" type="button" id="run">🏃 Я на улице — запускай</button>
       <h3>Код из пакетика</h3></div>`;
-    codeBox($('.card', s), C.codes.hill, done);
-    let watch = null, lastSt = '';
-    const st = $('#st', s), dist = $('#dist', s), storm = $('#storm', s);
-    if (hill) {
-      $('#gps', s).onclick = () => {
-        if (!navigator.geolocation) { st.textContent = 'Радар не поддерживается. Иди по памяти!'; return; }
-        $('#gps', s).remove(); st.textContent = 'Ищу спутники…';
-        watch = navigator.geolocation.watchPosition(p => {
-          const d = haversine(p.coords.latitude, p.coords.longitude, hill.lat, hill.lon);
-          dist.textContent = d < 1000 ? Math.round(d) + ' м' : (d / 1000).toFixed(1) + ' км';
-          storm.style.transform = `translate(-50%,-50%) scale(${clamp(18 + d / 4, 18, 100) / 100})`;
-          const text = d <= C.hillRadius ? '🟢 Ты в зоне! Ищи пакетик' : d < 100 ? '🔥 Очень горячо!' : d < 250 ? '♨️ Тепло' : d < 600 ? '🌫️ Прохладно' : '❄️ Холодно';
-          if (text !== lastSt) { lastSt = text; st.textContent = text; d <= C.hillRadius ? sfx.ok() : sfx.ping(); }
-        }, () => { st.textContent = 'Спутники не отвечают. Иди к горке по памяти!'; },
-        { enableHighAccuracy: true, maximumAge: 3000, timeout: 30000 });
-      };
+    const st = $('#st', s), tm = $('#tm', s), storm = $('#storm', s), hpBar = $('#hp', s), hpv = $('#hpv', s);
+    let timer = 0, lastSec = -1;
+    const hpAt = over => Math.max(1, 100 - over * 2);   // после конца отсчёта шторм снимает 2 HP в секунду, но не убивает
+    function frame() {
+      const elapsed = Math.floor((Date.now() - state.stormAt) / 1000), left = total - elapsed;
+      if (left === lastSec) return; lastSec = left;
+      if (left > 0) {
+        tm.textContent = fmt(left * 1000);
+        storm.style.transform = `translate(-50%,-50%) scale(${.2 + .8 * left / total})`;
+        st.textContent = left <= 30 ? '⚠️ Шторм почти здесь! Беги!' : '🏃 Беги к безопасной зоне';
+        if (left <= 10) sfx.tap();
+      } else {
+        const hp = hpAt(-left);
+        tm.textContent = '⚡ ШТОРМ';
+        storm.style.transform = 'translate(-50%,-50%) scale(.2)';
+        hpBar.style.transform = `scaleX(${hp / 100})`; hpv.textContent = hp;
+        st.textContent = hp > 1 ? '⚡ Шторм накрыл! Теряешь HP' : '🩸 1 HP! Найди код — и ты спасён';
+        if (-left % 3 === 0) sfx.err();
+      }
     }
-    return () => { if (watch !== null) navigator.geolocation.clearWatch(watch); };
+    function start() {
+      const b = $('#run', s); if (b) b.remove();
+      frame(); timer = setInterval(frame, 250);
+    }
+    $('#run', s).onclick = () => { state.stormAt = Date.now(); save(); sfx.ping(); start(); };
+    if (state.stormAt) start();   // страницу перезагрузили — таймер продолжается
+    codeBox($('.card', s), C.codes.hill, () => {
+      clearInterval(timer);
+      const left = state.stormAt ? total - Math.floor((Date.now() - state.stormAt) / 1000) : total;
+      st.textContent = left > 0 ? '💪 Успел! Ни одного HP не потерял' : `😮‍💨 Выжил с ${hpAt(-left)} HP`;
+      setTimeout(done, 900);
+    });
+    return () => clearInterval(timer);
   },
 },
 
@@ -620,6 +635,7 @@ function complete() {
 function go(level) {
   state.level = clamp(level, 0, LEVELS.length + 1);
   state.levelStartedAt = Date.now();
+  state.stormAt = null;
   if (state.level <= LEVELS.length) state.finishedAt = null;
   save(); render();
 }
@@ -698,17 +714,12 @@ function askMaster() {
   setTimeout(() => $('#mc') && $('#mc').focus(), 100);
 }
 function parentMenu() {
-  const hill = getHill();
-  modal(`<h2>🛠 Режим родителя</h2><p class="muted small">Сейчас этап ${state.level} из ${LEVELS.length}. Горка: ${hill ? hill.lat.toFixed(5) + ', ' + hill.lon.toFixed(5) : 'не задана'}.</p>`, [
+  modal(`<h2>🛠 Режим родителя</h2><p class="muted small">Сейчас этап ${state.level} из ${LEVELS.length}.</p>`, [
     { text: '⏭ Пропустить этап', onClick() { go(state.level + 1); } },
     { text: '⏮ Назад на этап', onClick() { go(Math.max(1, state.level - 1)); } },
     { text: '🔢 Перейти к этапу…', onClick() { setTimeout(jumpMenu, 30); } },
-    { text: '📍 Горка = где я сейчас стою', onClick() {
-      navigator.geolocation.getCurrentPosition(p => { state.hill = { lat: p.coords.latitude, lon: p.coords.longitude }; save(); toast(`📍 Горка записана<br><span style="font-size:14px">точность ±${Math.round(p.coords.accuracy)} м</span>`, 2000); },
-        () => toast('Не удалось определить место', 1800), { enableHighAccuracy: true, timeout: 20000 });
-    } },
     { text: '🔑 Показать все коды', onClick() { setTimeout(() => modal(`<h2>🔑 Коды</h2><p>Терминал: <b>${C.codes.pc}</b><br>Коврик: <b>${C.codes.mat}</b><br>Бардачок: <b>${C.codes.glovebox}</b><br>Пароль Озона: <b>${C.ozonPassword}</b><br>Конверт Озона: <b>${C.codes.ozon}</b><br>Горка: <b>${C.codes.hill}</b><br>Шифр: <b>${C.cipherPlain}</b></p>`), 30); } },
-    { text: '♻️ Сбросить всё (начать заново)', onClick() { setTimeout(() => modal('<h2>Точно сбросить?</h2><p>Весь прогресс пропадёт.</p>', [{ text: 'Да, сбросить', onClick() { const h = state.hill; state = fresh(); state.hill = h; save(); render(); } }, { text: 'Нет', cls: 'ghost' }]), 30); } },
+    { text: '♻️ Сбросить всё (начать заново)', onClick() { setTimeout(() => modal('<h2>Точно сбросить?</h2><p>Весь прогресс пропадёт.</p>', [{ text: 'Да, сбросить', onClick() { state = fresh(); save(); render(); } }, { text: 'Нет', cls: 'ghost' }]), 30); } },
     { text: 'Закрыть', cls: 'ghost' },
   ]);
 }
@@ -717,12 +728,6 @@ function jumpMenu() {
     { text: 'Перейти', onClick() { const n = parseInt($('#jl').value, 10); if (isNaN(n)) return false; if (n >= 1 && !state.startedAt) state.startedAt = Date.now(); go(n); } },
     { text: 'Отмена', cls: 'ghost' },
   ]);
-}
-
-function haversine(a, b, c, d) {
-  const R = 6371000, t = x => x * Math.PI / 180;
-  const h = Math.sin(t(c - a) / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(t(d - b) / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
 }
 
 if (state.startedAt && !state.finishedAt) keepAwake();

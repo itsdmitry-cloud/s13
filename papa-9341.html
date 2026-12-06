@@ -49,14 +49,14 @@
     <div class="box">
       <p><b>Для Славы (старый айфон):</b><br><span class="mono" id="u1"></span></p>
       <p><b>Для компа (Слава введёт сам):</b><br><span class="mono" id="u2"></span></p>
-      <p style="margin:0"><b>Мастер-код:</b> <span class="mono" id="mc"></span>. Нажми 5 раз подряд на надпись «SlavaOS 13.0» вверху экрана. Там можно пропустить этап, вернуться назад, сбросить прогресс или записать координаты горки.</p>
+      <p style="margin:0"><b>Мастер-код:</b> <span class="mono" id="mc"></span>. Нажми 5 раз подряд на надпись «SlavaOS 13.0» вверху экрана. Там можно пропустить этап, вернуться назад, сбросить прогресс или посмотреть все коды.</p>
     </div>
 
     <h2>Подготовка: чек-лист</h2>
     <div class="box">
       <ol>
         <li><label><input type="checkbox"> <span><b>Сегодня:</b> пройди квест сам на старом айфоне Славы, все 13 этапов. Потом сбрось прогресс через мастер-код → «Сбросить всё».</span></label></li>
-        <li><label><input type="checkbox"> <span><b>Горка:</b> встань у горки с телефоном Славы, открой мастер-код → «📍 Горка = где я сейчас стою». Без этого радар не включится, но код всё равно можно ввести.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Шторм:</b> на этапе 11 даётся <b id="sm"></b> мин., чтобы дойти до горки. Если идти дольше — скажи Claude, он поменяет время.</span></label></li>
         <li><label><input type="checkbox"> <span><b>Записка А</b> (рецепт) — в ящик с ложками.</span></label></li>
         <li><label><input type="checkbox"> <span><b>Записка Б</b> (шифр) — в холодильник, на видное место.</span></label></li>
         <li><label><input type="checkbox"> <span><b>Комп:</b> включён, не заблокирован, открыт браузер, звук включён. Сон экрана выключи.</span></label></li>
@@ -72,7 +72,7 @@
     <div class="box warn">
       <b>Если что-то пошло не так:</b> мастер-код → «Пропустить этап». Прогресс сохраняется, даже если Слава закроет страницу.
       <br><b>Наклон в лабиринте:</b> айфон спросит разрешение — надо нажать «Разрешить». Если отказал — можно водить пальцем.
-      <br><b>Радар:</b> айфон спросит доступ к геопозиции — «Разрешить».
+      <br><b>Шторм:</b> если Слава не успел к горке, шторм снимает HP, но этап всё равно проходится кодом из пакетика.
     </div>
 
     <h2>Все коды</h2>
@@ -92,6 +92,7 @@ const enc = [...C.cipherPlain.toUpperCase().replace(/Ё/g, 'Е')].map(ch => { co
 document.getElementById('u1').textContent = 'https://' + C.siteUrl + '/';
 document.getElementById('u2').textContent = C.siteUrl + '/pc';
 document.getElementById('mc').textContent = C.masterCode;
+document.getElementById('sm').textContent = C.stormMinutes;
 document.querySelectorAll('.pw').forEach(e => e.textContent = C.ozonPassword);
 
 document.getElementById('codes').innerHTML = `
