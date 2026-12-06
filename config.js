@@ -4,7 +4,7 @@ window.CONFIG = {
   name: 'Слава',
   masterCode: 'лексус',            // мастер-код родителя (5 тапов по надписи «SlavaOS 13.0» вверху)
   siteUrl: 'itsdmitry-cloud.github.io/s13',
-  puzzleImage: 'img/puzzle.svg',   // фото ящика с ложками (заменить на img/puzzle.jpg)
+  puzzleImage: 'img/puzzle.jpg',   // фото ящика с ложками
   stormMinutes: 5,                 // сколько минут шторм даёт, чтобы дойти до горки
   hintDelay: 120,                  // через сколько секунд появляется подсказка
 
