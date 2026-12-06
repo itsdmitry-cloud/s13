@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SlavaOS // TERMINAL</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #48ff8b; overflow: hidden; }
+  body { font: 22px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  #rain { position: fixed; inset: 0; opacity: .22; }
+  .term {
+    position: relative; z-index: 2; max-width: 980px; height: 100%; margin: 0 auto;
+    padding: 40px 32px; display: flex; flex-direction: column;
+  }
+  .head { color: #b9ffd2; font-size: 15px; letter-spacing: .25em; border-bottom: 1px solid #1d5a33; padding-bottom: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; }
+  #log { flex: 1; overflow-y: auto; white-space: pre-wrap; text-shadow: 0 0 8px rgba(72,255,139,.6); }
+  .dim { color: #2f9a58; }
+  .warn { color: #ffd60a; text-shadow: 0 0 8px rgba(255,214,10,.6); }
+  .err { color: #ff4d6d; text-shadow: 0 0 8px rgba(255,77,109,.6); }
+  .row { display: flex; align-items: center; gap: 12px; margin-top: 14px; border-top: 1px solid #1d5a33; padding-top: 14px; }
+  .row span { color: #b9ffd2; }
+  input {
+    flex: 1; background: transparent; border: 0; outline: none; color: #48ff8b;
+    font: 700 34px ui-monospace, Menlo, monospace; letter-spacing: .5em; caret-color: #48ff8b;
+  }
+  .big { font-size: 64px; font-weight: 800; letter-spacing: .3em; color: #fff; text-shadow: 0 0 24px #48ff8b; }
+  .granted { position: fixed; inset: 0; z-index: 5; display: none; place-items: center; text-align: center; background: rgba(0,10,4,.92); }
+  .granted.on { display: grid; animation: flash .6s; }
+  @keyframes flash { 0%,40% { background: #48ff8b; } }
+  .granted h1 { font-size: 56px; letter-spacing: .15em; margin: 0 0 20px; color: #48ff8b; text-shadow: 0 0 30px #48ff8b; }
+  .granted p { font-size: 26px; color: #b9ffd2; }
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div class="term">
+  <div class="head"><span>SLAVAOS 13.0 // SECURE TERMINAL</span><span id="clock"></span></div>
+  <div id="log"></div>
+  <div class="row"><span>КОД&gt;</span><input id="inp" maxlength="4" inputmode="numeric" autocomplete="off" autofocus disabled></div>
+</div>
+<div class="granted" id="granted">
+  <div>
+    <h1>ДОСТУП РАЗРЕШЁН</h1>
+    <p>Код для телефона:</p>
+    <div class="big" id="code"></div>
+    <p>Введи его в SlavaOS на своём телефоне.</p>
+  </div>
+</div>
+<script src="../config.js"></script>
+<script>
+'use strict';
+const PHONE_CODE = (window.CONFIG && CONFIG.codes.pc) || '0712';
+const log = document.getElementById('log'), inp = document.getElementById('inp');
+
+// секрет: 4 разные цифры, новый при каждой загрузке
+const digits = [...'0123456789'].sort(() => Math.random() - .5);
+const secret = digits.slice(0, 4).join('');
+let tries = 0, hinted = 0;
+
+function line(text, cls = '') {
+  const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = text;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+async function type(text, cls = '', speed = 18) {
+  const d = document.createElement('div'); if (cls) d.className = cls; log.appendChild(d);
+  for (const ch of text) { d.textContent += ch; log.scrollTop = log.scrollHeight; await new Promise(r => setTimeout(r, speed)); }
+}
+
+let actx;
+function beep(f = 880, dur = .05, vol = .05, type = 'square') {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+  } catch {}
+}
+
+(async () => {
+  await type('> Подключение к SlavaOS…', 'dim');
+  await type('> Обнаружен пользователь: СЛАВА', '');
+  await type('> Уровень доступа: 12  ✖  требуется: 13', 'warn');
+  await type('> Запуск протокола взлома…', 'dim');
+  line('');
+  await type('ПРАВИЛА:', 'warn');
+  await type('  Код — 4 РАЗНЫЕ цифры. Вводи догадку и жми Enter.');
+  await type('  🟢 — цифра есть и стоит на своём месте');
+  await type('  🟡 — цифра есть, но стоит не там');
+  await type('  Пример: код 1234, ты ввёл 1325 → 🟢1 (это 1)  🟡2 (это 3 и 2)', 'dim');
+  line('');
+  inp.disabled = false; inp.focus();
+})();
+
+inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); beep(1200, .03, .03); });
+inp.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const g = inp.value;
+  if (g.length !== 4 || new Set(g).size !== 4) { line(`  ${g || '____'}  ✖ нужно 4 РАЗНЫЕ цифры`, 'err'); beep(150, .2, .08, 'sawtooth'); return; }
+  tries++;
+  let bulls = 0, cows = 0;
+  [...g].forEach((d, i) => { if (secret[i] === d) bulls++; else if (secret.includes(d)) cows++; });
+  inp.value = '';
+  if (bulls === 4) { win(); return; }
+  line(`  #${String(tries).padStart(2, '0')}   ${g}   →   🟢 ${bulls}   🟡 ${cows}`);
+  beep(bulls ? 660 : 440, .08, .06);
+  if (tries === 10 || tries === 16) {
+    const i = hinted++;
+    line(`> УТЕЧКА ДАННЫХ: цифра №${i + 1} кода — ${secret[i]}`, 'warn');
+  }
+});
+
+function win() {
+  line(`  #${String(tries).padStart(2, '0')}   ${secret}   →   🟢 4   ВЗЛОМ УСПЕШЕН`, 'warn');
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .2, .1, 'triangle'), i * 90));
+  inp.disabled = true;
+  setTimeout(() => { document.getElementById('code').textContent = PHONE_CODE; document.getElementById('granted').classList.add('on'); }, 700);
+}
+document.addEventListener('click', () => { if (!inp.disabled) inp.focus(); });
+
+// часы
+setInterval(() => { document.getElementById('clock').textContent = new Date().toLocaleTimeString('ru-RU'); }, 1000);
+
+// матричный дождь
+const cv = document.getElementById('rain'), cx = cv.getContext('2d');
+let cols, drops;
+function size() { cv.width = innerWidth; cv.height = innerHeight; cols = Math.floor(cv.width / 18); drops = Array(cols).fill(0).map(() => Math.random() * -50); }
+size(); addEventListener('resize', size);
+const chars = 'アカサタナ0123456789SLAVA13ハマヤラワ';
+setInterval(() => {
+  cx.fillStyle = 'rgba(0,0,0,.08)'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = '#48ff8b'; cx.font = '16px monospace';
+  drops.forEach((y, i) => {
+    cx.fillText(chars[Math.random() * chars.length | 0], i * 18, y * 18);
+    drops[i] = y * 18 > cv.height && Math.random() > .975 ? 0 : y + 1;
+  });
+}, 50);
+</script>
+</body>
+</html>

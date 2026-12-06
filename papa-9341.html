@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Памятка родителя — SlavaOS 13.0</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; background: #f4f4f6; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 24px 18px 60px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 32px 0 10px; }
+  .sub { color: #666; margin: 0 0 20px; }
+  .box { background: #fff; border-radius: 16px; padding: 18px 20px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  ol { padding-left: 22px; margin: 0; }
+  ol li { margin: 0 0 10px; }
+  label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  input[type=checkbox] { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { color: #666; font-weight: 600; font-size: 14px; }
+  code, .mono { font-family: ui-monospace, Menlo, monospace; background: #f0f0f3; padding: 1px 6px; border-radius: 6px; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .note { background: #fff; border: 2px dashed #999; border-radius: 12px; padding: 16px; min-height: 180px; break-inside: avoid; }
+  .note .tag { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .note .big { font-size: 22px; font-weight: 800; line-height: 1.25; }
+  .note .code { font: 800 30px ui-monospace, Menlo, monospace; letter-spacing: .15em; margin-top: 6px; }
+  .recipe { display: grid; grid-template-columns: repeat(3, 48px); gap: 3px; margin: 8px 0; }
+  .recipe div { width: 48px; height: 48px; border: 2px solid #333; display: grid; place-items: center; font-size: 28px; background: #ddd; }
+  .tip { color: #666; font-size: 14px; }
+  .warn { background: #fff7d6; border: 1px solid #f0d36b; }
+  @media (max-width: 600px) { .notes { grid-template-columns: 1fr; } }
+  @media print {
+    body { background: #fff; }
+    .noprint { display: none; }
+    .note { min-height: 0; }
+    .notes { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="noprint">
+    <h1>Памятка родителя</h1>
+    <p class="sub">Квест SlavaOS 13.0. Эту страницу Славе не показывай.</p>
+
+    <h2>Ссылки</h2>
+    <div class="box">
+      <p><b>Для Славы (старый айфон):</b><br><span class="mono" id="u1"></span></p>
+      <p><b>Для компа (Слава введёт сам):</b><br><span class="mono" id="u2"></span></p>
+      <p style="margin:0"><b>Мастер-код:</b> <span class="mono" id="mc"></span>. Нажми 5 раз подряд на надпись «SlavaOS 13.0» вверху экрана. Там можно пропустить этап, вернуться назад, сбросить прогресс или записать координаты горки.</p>
+    </div>
+
+    <h2>Подготовка: чек-лист</h2>
+    <div class="box">
+      <ol>
+        <li><label><input type="checkbox"> <span><b>Сегодня:</b> пройди квест сам на старом айфоне Славы, все 13 этапов. Потом сбрось прогресс через мастер-код → «Сбросить всё».</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Горка:</b> встань у горки с телефоном Славы, открой мастер-код → «📍 Горка = где я сейчас стою». Без этого радар не включится, но код всё равно можно ввести.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Записка А</b> (рецепт) — в ящик с ложками.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Записка Б</b> (шифр) — в холодильник, на видное место.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Комп:</b> включён, не заблокирован, открыт браузер, звук включён. Сон экрана выключи.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Записка В</b> + <b>ключи от Лексуса</b> — под коврик в ванной.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Карточка Г</b> — в бардачок Лексуса.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Озон:</b> отдай оператору конверт с <b>запиской Д</b>. Договорись: мальчик скажет «Посылка для SlavaOS. Пароль — <span class="pw"></span>», и ему отдают конверт. Можно положить внутрь шоколадку.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Записка Е</b> — в zip-пакет, чтобы не промокла. Прикрепи у горки: на забор, к лавке или под горку. Привяжи что-то яркое, чтобы было видно на снегу.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Подарок</b> — в ящик с PS5.</span></label></li>
+        <li><label><input type="checkbox"> <span><b>Утром:</b> старый айфон заряжен, звук включён, открыта ссылка для Славы. Отдай ему телефон.</span></label></li>
+      </ol>
+    </div>
+
+    <div class="box warn">
+      <b>Если что-то пошло не так:</b> мастер-код → «Пропустить этап». Прогресс сохраняется, даже если Слава закроет страницу.
+      <br><b>Наклон в лабиринте:</b> айфон спросит разрешение — надо нажать «Разрешить». Если отказал — можно водить пальцем.
+      <br><b>Радар:</b> айфон спросит доступ к геопозиции — «Разрешить».
+    </div>
+
+    <h2>Все коды</h2>
+    <div class="box"><table id="codes"></table></div>
+
+    <h2>Записки</h2>
+    <p class="tip">Распечатай эту страницу (⌘P) — записки печатаются отдельно, без памятки. Нет принтера — перепиши от руки. Важно переписать точно: рецепт и шифр.</p>
+  </div>
+
+  <div class="notes" id="notes"></div>
+</div>
+<script src="config.js"></script>
+<script>
+const C = window.CONFIG;
+const ALPH = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+const enc = [...C.cipherPlain.toUpperCase().replace(/Ё/g, 'Е')].map(ch => { const i = ALPH.indexOf(ch); return i < 0 ? ch : ALPH[(i + C.cipherShift) % 32]; }).join('');
+document.getElementById('u1').textContent = 'https://' + C.siteUrl + '/';
+document.getElementById('u2').textContent = C.siteUrl + '/pc';
+document.getElementById('mc').textContent = C.masterCode;
+document.querySelectorAll('.pw').forEach(e => e.textContent = C.ozonPassword);
+
+document.getElementById('codes').innerHTML = `
+  <tr><th>Этап</th><th>Где</th><th>Ответ</th></tr>
+  <tr><td>4</td><td>Верстак</td><td>столбик: 🎃 тыква, ❄️ снег, ❄️ снег</td></tr>
+  <tr><td>5</td><td>Шифр в холодильнике</td><td><code>${C.cipherPlain}</code> (ключ ${C.cipherShift})</td></tr>
+  <tr><td>6</td><td>Терминал на компе</td><td><code>${C.codes.pc}</code></td></tr>
+  <tr><td>7</td><td>Под ковриком</td><td><code>${C.codes.mat}</code></td></tr>
+  <tr><td>8</td><td>Бардачок</td><td><code>${C.codes.glovebox}</code></td></tr>
+  <tr><td>9</td><td>Пароль для Озона</td><td><code>${C.ozonPassword}</code></td></tr>
+  <tr><td>10</td><td>Конверт на Озоне</td><td><code>${C.codes.ozon}</code></td></tr>
+  <tr><td>11</td><td>Пакетик у горки</td><td><code>${C.codes.hill}</code></td></tr>`;
+
+const cell = e => `<div>${e}</div>`;
+document.getElementById('notes').innerHTML = `
+  <div class="note"><div class="tag">А · ящик с ложками</div>
+    <div class="big">⛏️ РЕЦЕПТ ДЛЯ ВЕРСТАКА</div>
+    <div class="recipe">${['', '🎃', '', '', '❄️', '', '', '❄️', ''].map(cell).join('')}</div>
+    <div>🎃 тыква · ❄️ снег. Остальное пусто.</div></div>
+
+  <div class="note"><div class="tag">Б · холодильник</div>
+    <div class="big">🔐 ШИФРОВКА</div>
+    <div class="code" style="font-size:26px">${enc}</div>
+    <div style="margin-top:8px">Ключ = твой возраст − 10</div></div>
+
+  <div class="note"><div class="tag">В · под ковриком в ванной (с ключами)</div>
+    <div class="big">🔑 Это ключи от Лексуса.</div>
+    <div>Код для телефона:</div><div class="code">${C.codes.mat}</div></div>
+
+  <div class="note"><div class="tag">Г · бардачок Лексуса</div>
+    <div class="big">🚵 Дальше — проверка на райдера.</div>
+    <div>Код для телефона:</div><div class="code">${C.codes.glovebox}</div>
+    <div class="tip">Закрой машину, ключи забери с собой.</div></div>
+
+  <div class="note"><div class="tag">Д · конверт на Озоне</div>
+    <div class="big">📦 Дроп получен. Шторм начинается!</div>
+    <div>Код для телефона:</div><div class="code">${C.codes.ozon}</div></div>
+
+  <div class="note"><div class="tag">Е · пакетик у горки</div>
+    <div class="big">🛷 Ты в безопасной зоне. Беги домой!</div>
+    <div>Код для телефона:</div><div class="code">${C.codes.hill}</div></div>`;
+</script>
+</body>
+</html>

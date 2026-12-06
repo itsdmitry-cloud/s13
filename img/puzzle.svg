@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8955c"/><stop offset="1" stop-color="#8a5a2e"/></linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#aab2bb"/><stop offset="1" stop-color="#e6e9ec"/></linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#w)"/>
+  <rect x="40" y="70" width="520" height="460" rx="18" fill="#3b2a1c"/>
+  <rect x="60" y="90" width="150" height="420" rx="10" fill="#2a1d13"/>
+  <rect x="225" y="90" width="150" height="420" rx="10" fill="#2a1d13"/>
+  <rect x="390" y="90" width="150" height="420" rx="10" fill="#2a1d13"/>
+  <g fill="url(#m)">
+    <g transform="translate(95 120) rotate(-6)"><ellipse cx="30" cy="40" rx="26" ry="38"/><rect x="24" y="74" width="12" height="270" rx="6"/></g>
+    <g transform="translate(130 125) rotate(4)"><ellipse cx="30" cy="40" rx="26" ry="38"/><rect x="24" y="74" width="12" height="270" rx="6"/></g>
+    <g transform="translate(255 115) rotate(-3)"><rect x="12" y="0" width="8" height="90"/><rect x="26" y="0" width="8" height="90"/><rect x="40" y="0" width="8" height="90"/><rect x="10" y="80" width="40" height="22" rx="8"/><rect x="24" y="96" width="12" height="250" rx="6"/></g>
+    <g transform="translate(295 120) rotate(5)"><rect x="12" y="0" width="8" height="90"/><rect x="26" y="0" width="8" height="90"/><rect x="40" y="0" width="8" height="90"/><rect x="10" y="80" width="40" height="22" rx="8"/><rect x="24" y="96" width="12" height="250" rx="6"/></g>
+    <g transform="translate(425 115) rotate(-4)"><rect x="18" y="0" width="22" height="150" rx="10"/><rect x="24" y="140" width="12" height="210" rx="6"/></g>
+    <g transform="translate(462 120) rotate(3)"><rect x="18" y="0" width="22" height="150" rx="10"/><rect x="24" y="140" width="12" height="210" rx="6"/></g>
+  </g>
+  <rect x="130" y="440" width="340" height="100" rx="20" fill="#ffd60a"/>
+  <text x="300" y="483" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="30" font-weight="800" fill="#2a2300">ЧЕРНОВИК</text>
+  <text x="300" y="520" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="22" font-weight="600" fill="#2a2300">здесь будет фото ящика</text>
+</svg>
