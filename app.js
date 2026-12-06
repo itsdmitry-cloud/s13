@@ -383,7 +383,7 @@ const LEVELS = [
         watch = navigator.geolocation.watchPosition(p => {
           const d = haversine(p.coords.latitude, p.coords.longitude, hill.lat, hill.lon);
           dist.textContent = d < 1000 ? Math.round(d) + ' м' : (d / 1000).toFixed(1) + ' км';
-          storm.style.width = clamp(18 + d / 4, 18, 100) + '%';
+          storm.style.transform = `translate(-50%,-50%) scale(${clamp(18 + d / 4, 18, 100) / 100})`;
           const text = d <= C.hillRadius ? '🟢 Ты в зоне! Ищи пакетик' : d < 100 ? '🔥 Очень горячо!' : d < 250 ? '♨️ Тепло' : d < 600 ? '🌫️ Прохладно' : '❄️ Холодно';
           if (text !== lastSt) { lastSt = text; st.textContent = text; d <= C.hillRadius ? sfx.ok() : sfx.ping(); }
         }, () => { st.textContent = 'Спутники не отвечают. Иди к горке по памяти!'; },
@@ -587,7 +587,7 @@ let cleanup = null;
 function updateBar() {
   const doneCount = clamp(state.level - 1, 0, LEVELS.length);
   const pct = state.level > LEVELS.length ? 100 : Math.round(doneCount / LEVELS.length * 100);
-  $('#progress i').style.width = pct + '%';
+  $('#progress i').style.transform = `scaleX(${pct / 100})`;
   $('#pct').textContent = state.level === 0 ? 'Готово к установке' : state.level > LEVELS.length ? 'Установлено · 100%' : `Установка обновления · ${pct}%`;
 }
 
@@ -612,7 +612,7 @@ function render() {
 function complete() {
   sfx.ok();
   const pct = Math.round(state.level / LEVELS.length * 100);
-  $('#progress i').style.width = pct + '%';
+  $('#progress i').style.transform = `scaleX(${pct / 100})`;
   toast(`✅ Этап ${state.level} пройден<br><span style="font-size:15px">Установка: ${pct}%</span>`, 1300);
   setTimeout(() => go(state.level + 1), 1450);
 }
