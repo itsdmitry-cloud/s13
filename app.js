@@ -367,7 +367,9 @@ const LEVELS = [
   render(s, done) {
     const total = Math.round(C.stormMinutes * 60);
     s.innerHTML = `<div class="card"><h2>🌪️ Шторм сужается!</h2>
-      <p>Безопасная зона — <b>там, где зимой все летят вниз</b>. В зоне спрятан пакетик с кодом. Успей, пока шторм не накрыл!</p>
+      <p>Координаты безопасной зоны зашифрованы:</p>
+      <p class="riddle">Вверх ползёшь — устанешь,<br>вниз — быстрее ветра станешь.<br>Летом скучно мне одной,<br>а зимой — весь двор со мной.</p>
+      <p>В зоне спрятан пакетик с кодом. Успей, пока шторм не накрыл!</p>
       <div class="radar"><div class="storm" id="storm"></div><div class="sweep"></div><div class="dot"></div><div class="rlabel" id="tm">${fmt(total * 1000)}</div></div>
       <div class="hp"><span>HP</span><div class="hpbar"><i id="hp"></i></div><b id="hpv">100</b></div>
       <p class="status" id="st">Выйди на улицу и запусти шторм</p>
