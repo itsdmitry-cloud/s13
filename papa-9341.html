@@ -84,7 +84,7 @@
 
   <div class="notes" id="notes"></div>
 </div>
-<script src="config.js?v=11"></script>
+<script src="config.js?v=12"></script>
 <script>
 const C = window.CONFIG;
 const ALPH = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
@@ -109,9 +109,9 @@ document.getElementById('codes').innerHTML = `
 const cell = e => `<div>${e}</div>`;
 document.getElementById('notes').innerHTML = `
   <div class="note"><div class="tag">А · ящик с ложками</div>
-    <div class="big">⛏️ РЕЦЕПТ ДЛЯ ВЕРСТАКА</div>
-    <div class="recipe">${['', '🎃', '', '', '❄️', '', '', '❄️', ''].map(cell).join('')}</div>
-    <div>🎃 тыква · ❄️ снег. Остальное пусто.</div></div>
+    <div class="big">⛏️ Скрафти на верстаке того,<br>кто тает от тепла,<br>а вместо головы у него — тыква.</div>
+    <div style="margin-top:8px">Собирай, как в игре: снизу вверх.</div>
+    <div class="tip noprint" style="margin-top:8px">Ответ (для папы, не переписывать и не печатается): снежный голем — в столбик снизу ❄️ ❄️, сверху 🎃.</div></div>
 
   <div class="note"><div class="tag">Б · холодильник</div>
     <div class="big">🔐 ШИФРОВКА</div>
