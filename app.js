@@ -560,35 +560,60 @@ const LEVELS = [
   },
 },
 
-/* 13 — фонарик */
+/* 13 — фонарик: найти 4 символа PlayStation, собрать загадку */
 {
   place: '🏠 Дома',
-  hint: 'Води пальцем по чёрному полю медленно, как фонариком. Проверь все углы.',
+  hint: 'Ищи 4 цветных символа с кнопок геймпада: △ ○ ✕ □. Обманки серые. Веди пальцем медленно, рядами сверху вниз, и наводи фонарик прямо на символ. Когда соберёшь все 4 — подумай, о чём загадка: белая, с синим светом, в ней катки…',
   render(s, done) {
+    const FR = [
+      { sym: '△', col: '#3ee0a0', line: 'Белая, с синим светом,' },
+      { sym: '○', col: '#ff5a6e', line: 'в катках с тобой зимой и летом.' },
+      { sym: '✕', col: '#6aa8ff', line: 'Где я живу — есть ящик тайный,' },
+      { sym: '□', col: '#ff8ae0', line: 'открой его: там лут легендарный.' },
+    ];
+    const DECOYS = ['▽', '◇', '☆', '◎', 'не тут 🙃', '👀', 'холодно…', 'ищи дальше', 'aw man 🟩', 'GG?', '🦙'];
     s.innerHTML = `<div class="card"><h2>🔦 Последний файл</h2>
-      <p>Старый телефон спрятал координаты <b>преемника</b> в темноте. Води пальцем по экрану — это фонарик.</p></div>
-      <div class="dark" id="dark"><div class="secret" id="sec">
-        <span style="left:8%;top:7%">не тут 🙃</span>
-        <span style="left:62%;top:12%">👀</span>
-        <span style="left:40%;top:26%">холодно…</span>
-        <span style="left:6%;top:40%">🦙 бе-е</span>
-        <span style="left:66%;top:46%">ищи дальше</span>
-        <span style="left:10%;top:84%">aw man 🟩</span>
-        <span style="left:64%;top:88%">GG?</span>
-        <span class="main" id="main" style="left:22%;top:60%">🎮 ЗАЛ<br>ЯЩИК С PS5</span>
-      </div></div><div id="after" style="margin-top:14px"></div>`;
-    const dark = $('#dark', s), sec = $('#sec', s), main = $('#main', s);
-    let found = false;
+      <p>Старый телефон спрятал в темноте <b>4 фрагмента</b> послания. Води пальцем — это фонарик. Наведи луч точно на символ, чтобы забрать его.</p>
+      <div class="frags">${FR.map((f, i) => `<span data-i="${i}" style="--c:${f.col}">${f.sym}</span>`).join('')}</div>
+      <p class="riddle" id="msg">${FR.map((f, i) => `<span class="ml" data-i="${i}">• • •</span>`).join('<br>')}</p></div>
+      <div class="dark" id="dark"><div class="secret" id="sec"></div><div class="found" id="fnd"></div></div>
+      <div id="after" style="margin-top:14px"></div>`;
+    const dark = $('#dark', s), sec = $('#sec', s), fnd = $('#fnd', s);
+
+    // раскладываем символы и обманки по случайным местам, не слишком близко друг к другу
+    const spots = [];
+    const place = (minD) => {
+      for (let t = 0; t < 400; t++) {
+        const x = 12 + Math.random() * 76, y = 7 + Math.random() * 86;
+        if (spots.every(p => Math.hypot(p.x - x, (p.y - y) * 1.4) > minD)) { spots.push({ x, y }); return { x, y }; }
+      }
+      const p = { x: 12 + Math.random() * 76, y: 7 + Math.random() * 86 }; spots.push(p); return p;
+    };
+    const items = FR.map((f, i) => ({ ...f, i, ...place(24), got: false }));
+    items.forEach(it => { sec.insertAdjacentHTML('beforeend', `<span class="sym" data-i="${it.i}" style="left:${it.x}%;top:${it.y}%;color:${it.col}">${it.sym}</span>`); });
+    DECOYS.forEach(d => { const p = place(19); sec.insertAdjacentHTML('beforeend', `<span class="${d.length === 1 ? 'sym decoy' : ''}" style="left:${p.x}%;top:${p.y}%">${d}</span>`); });
+
+    let left = FR.length;
     const move = e => {
       const r = dark.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       sec.style.setProperty('--x', x + 'px'); sec.style.setProperty('--y', y + 'px');
-      const m = main.getBoundingClientRect();
-      if (!found && e.clientX > m.left - 20 && e.clientX < m.right + 20 && e.clientY > m.top - 20 && e.clientY < m.bottom + 20) {
-        found = true; sfx.ping();
-        setTimeout(() => {
-          $('#after', s).innerHTML = `<button class="btn big okc" type="button" id="nx">🎁 Я нашёл!</button>`;
-          $('#nx', s).onclick = done;
-        }, 900);
+      for (const it of items) {
+        if (it.got) continue;
+        const el = sec.querySelector(`.sym[data-i="${it.i}"]`), b = el.getBoundingClientRect();
+        if (Math.hypot(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2)) < 26) {
+          it.got = true; left--; sfx.ping();
+          fnd.insertAdjacentHTML('beforeend', `<span class="sym got" style="left:${it.x}%;top:${it.y}%;color:${it.col}">${it.sym}</span>`);
+          s.querySelector(`.frags span[data-i="${it.i}"]`).classList.add('on');
+          const ml = s.querySelector(`.ml[data-i="${it.i}"]`); ml.textContent = it.line; ml.classList.add('on');
+          if (!left) {
+            sfx.ok();
+            setTimeout(() => {
+              $('#after', s).innerHTML = `<p class="center"><b>Послание собрано.</b> Разгадай его — и беги туда.</p><button class="btn big okc" type="button" id="nx">🎁 Я нашёл подарок!</button>`;
+              $('#nx', s).onclick = done;
+              $('#msg', s).scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 700);
+          }
+        }
       }
     };
     dark.addEventListener('pointerdown', move);
